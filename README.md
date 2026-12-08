@@ -51,10 +51,38 @@ python agent.py --test               # ask five test questions in turn
 python agent.py --runner 'Is it warmer in Chicago or Hyderabad?'
 python agent.py --test --runner      # the five test questions, with the Tool Runner
 python agent.py --try-tools          # call two tools directly, without Claude
+python agent.py --chat               # chat and remember it, in conversations/me.json
+python agent.py --chat --user sam    # a separate conversation for another user
+python runner.py --test              # the test questions on the Tool Runner
+python agent_sdk.py --test           # the test questions on the Claude Agent SDK
 ```
 
 Use single quotes around a question that has a `!` in it, because bash and zsh treat `!`
 inside double quotes as a history command.
+
+## Three harnesses, one assistant
+
+The harness is everything around the model. It has five jobs: keep the conversation,
+call the model, run the tools, turn errors into results, and decide when to stop. All
+three versions share `toolbox.py` and the same system prompt, model, step limit and test
+questions from `agent.py`.
+
+| Harness | File | Lines I wrote | Jobs it did for me |
+|---|---|---|---|
+| Hand-built loop on the Messages API | `agent.py`: `ask()` and `run_tool()` | 52 | None. I wrote all five. |
+| SDK's Tool Runner | `runner.py`: `ask()` and the three `@beta_tool` tools | 47 | Keep the conversation, call the model, run the tools, decide when to stop (`max_iterations`). For errors, I raise `ToolError` and it sends the message back to the model. |
+| Claude Agent SDK | `agent_sdk.py`: the tools with `ok()` and `error()`, `options` and `ask()` | 44 | Keep the conversation, call the model, run the tools, decide when to stop (`max_turns`). I still turn errors into results myself, with `error()`. |
+
+Lines counted without blank lines and comments. Docstrings count, because in `runner.py`
+they are the tool descriptions. The counts cover the `ask()` in each file only, not
+`agent.py`'s `--chat` history code.
+
+What I'd use for a new assistant, and why:
+I would use Tool Runner as it is short and handles loop, step limit and tools stay in python functions
+
+One thing that surprised me:
+the Agent SDK version was only 8 lines shorter than hand built loop. Framework dint save much code.
+
 
 ## What I saw
 

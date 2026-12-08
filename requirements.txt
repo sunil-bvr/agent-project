@@ -1,2 +1,4 @@
 anthropic>=2.12
 python-dotenv>=1.0
+requests
+claude-agent-sdk
