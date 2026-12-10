@@ -2,7 +2,15 @@
 
 A learning project, built one step at a time. Reread this at the start of every session.
 
-## Now: Agents Part 2
+## Agents Part 3: memory and MCP
+- `memory.py`: keeps short notes about the user in `notes.json` (ignored by git).
+- `chat.py`: a chat with `remember` and `forget` tools that puts the notes into the system
+  prompt of every request. `--notes` lists the notes, `--forget N` deletes note N.
+- `memory_server.py`: an MCP server with `recall` and `remember`, on top of `memory.py`.
+- `mcp_check.py`: a tiny MCP client that tests `memory_server.py`.
+- Claude Code has `memory_server.py` registered as the MCP server `memory`.
+
+## Agents Part 2
 Part 1 (below) is done. Part 2 builds the same assistant three ways, as three harnesses:
 - `agent.py`: the hand-built harness (`ask()` and its agent loop). It must keep working;
   change it only when asked. It also has `--chat --user NAME`, which remembers each
@@ -26,8 +34,8 @@ the model, run the tools, turn errors into results, decide when to stop.
 - `toolbox.py` is given and must **never** be edited. `agent.py` imports it and calls
   `toolbox.get_weather`, `toolbox.get_my_trips` and `toolbox.add_reminder`.
 - Python 3.10 or newer. Run from this folder using the virtual environment in `.venv`.
-- Libraries (in `requirements.txt`): `anthropic`, `python-dotenv`, `requests` and
-  `claude-agent-sdk`. Model: `claude-haiku-5-5`.
+- Libraries (in `requirements.txt`): `anthropic`, `python-dotenv`, `requests`,
+  `claude-agent-sdk` and `mcp`. Model: `claude-haiku-5-5`.
 - The API key is `ANTHROPIC_API_KEY` in `.env`. Never print it, never show it to the user,
   never write it into code.
 - Keep the code simple and well commented for a beginner. No classes, no agent frameworks
